@@ -1515,6 +1515,7 @@ class ReportListView(PermissionRequiredMixin, RoleRequiredMixin, ListView):
         context["status_filter"] = self.request.GET.get("status", "").strip()
         context["customer_filter"] = self.request.GET.get("customer", "").strip()
         context["release_filter"] = self.request.GET.get("release_status", "").strip()
+        context["report_qr_controls_enabled"] = SystemSetting.current().report_qr_controls_enabled
         context["customer_options"] = (
             Booking.objects.select_related("customer")
             .filter(customer__isnull=False)

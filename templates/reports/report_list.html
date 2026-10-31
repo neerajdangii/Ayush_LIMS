@@ -106,6 +106,7 @@
               <a class="btn btn-sm btn-primary report-action-edit" href="{% url 'reports:coa_edit' r.pk %}">Edit</a>
               <a class="btn btn-sm btn-outline-dark report-action-view" href="{% url 'reports:coa_print' r.pk %}">View</a>
               {% if perms.reports.change_report %}
+              {% if report_qr_controls_enabled %}
               <form method="post" action="{% url 'reports:toggle_qr' r.pk %}" class="d-inline">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -115,6 +116,7 @@
                 <button class="btn btn-sm btn-outline-danger report-action-qr-off" type="submit" name="show_qr_code" value="1" title="QR code is hidden from printed reports">QR Off</button>
                 {% endif %}
               </form>
+              {% endif %}
               {% if r.final_outcome == 'pass' %}
               <form method="post" action="{% url 'reports:release_report' r.pk %}" class="d-inline">
                 {% csrf_token %}

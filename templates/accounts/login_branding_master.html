@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Login Page Branding Master | LIMS{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7 col-xl-6">
+    <div class="mb-3">
+      <h1 class="h3 mb-1">Login Page Branding Master</h1>
+      <p class="text-muted mb-0">Set the company name and logo shown only on the login page. Dashboard branding is not changed.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="card card-body shadow-sm">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.login_company_name.id_for_label }}">{{ form.login_company_name.label }}</label>
+        {{ form.login_company_name }}
+        {% if form.login_company_name.help_text %}<div class="form-text">{{ form.login_company_name.help_text }}</div>{% endif %}
+        {{ form.login_company_name.errors }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.login_logo.id_for_label }}">{{ form.login_logo.label }}</label>
+        {% if form.instance.login_logo %}<div class="mb-2"><img class="login-branding-preview" src="{{ form.instance.login_logo.url }}" alt="Current login logo"></div>{% endif %}
+        {{ form.login_logo }}
+        {% if form.login_logo.help_text %}<div class="form-text">{{ form.login_logo.help_text }}</div>{% endif %}
+        {{ form.login_logo.errors }}
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Save Login Branding</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Back to Dashboard</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -2134,6 +2134,8 @@ input[type="checkbox"]:not(.btn-check):not(.active-toggle input[type="checkbox"]
   .auth-left .cube-svg { animation: none; }
 }
 .auth-left h1 { color: #fff; line-height: 1.15; }
+.login-brand-logo { display: block; width: auto; max-width: min(100%, 250px); max-height: 100px; margin: 0 0 1.25rem; object-fit: contain; object-position: left center; }
+.login-branding-preview { display: block; width: auto; max-width: 240px; max-height: 110px; object-fit: contain; }
 .auth-left .sub { color: rgba(255,255,255,.78) !important; }
 .auth-right { padding: clamp(24px, 4vw, 42px); }
 .auth-right h2 { font-weight: 700; }

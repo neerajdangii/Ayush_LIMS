@@ -189,11 +189,25 @@ class SystemSettingForm(forms.ModelForm):
             "login_enabled",
             "session_timeout_minutes",
             "certificate_numbering_mode",
+            "report_qr_controls_enabled",
         ]
         widgets = {
             "login_enabled": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "session_timeout_minutes": forms.NumberInput(attrs={"class": "form-control", "min": 0, "max": 10080}),
             "certificate_numbering_mode": forms.Select(attrs={"class": "form-select"}),
+            "report_qr_controls_enabled": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+
+class LoginBrandingForm(forms.ModelForm):
+    class Meta:
+        model = SystemSetting
+        fields = ["login_company_name", "login_logo"]
+        widgets = {
+            "login_company_name": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "Company name for the login page"}
+            ),
+            "login_logo": forms.ClearableFileInput(attrs={"class": "form-control", "accept": "image/*"}),
         }
 
 

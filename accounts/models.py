@@ -141,6 +141,25 @@ class SystemSetting(models.Model):
         default=CertificateNumberingMode.DAILY,
         help_text="Select how booking certificate numbers are generated for reports.",
     )
+    report_qr_controls_enabled = models.BooleanField(
+        "Show Report QR On/Off controls",
+        default=True,
+        help_text="Show the QR On/Off controls on the Reports page.",
+    )
+    login_company_name = models.CharField(
+        "Login page company name",
+        max_length=180,
+        blank=True,
+        default="",
+        help_text="Shown only on the login page; this does not change dashboard branding.",
+    )
+    login_logo = models.ImageField(
+        "Login page logo",
+        upload_to="login_branding/",
+        blank=True,
+        null=True,
+        help_text="Shown only on the login page; this does not change dashboard branding.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

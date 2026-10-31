@@ -12,7 +12,7 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 
-from .forms import AdminUserCreateForm, AdminUserUpdateForm, LoginForm, SystemSettingForm, WelcomeAnnouncementForm
+from .forms import AdminUserCreateForm, AdminUserUpdateForm, LoginBrandingForm, LoginForm, SystemSettingForm, WelcomeAnnouncementForm
 from .models import AnnouncementSeen, SystemSetting, UserActivity, WelcomeAnnouncement
 
 
@@ -20,6 +20,11 @@ class UserLoginView(LoginView):
     template_name = 'registration/login.html'
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["login_branding"] = SystemSetting.current()
+        return context
 
     def dispatch(self, request, *args, **kwargs):
         from django.db import DatabaseError
@@ -71,6 +76,24 @@ class SystemSettingUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateVie
 
     def form_valid(self, form):
         messages.success(self.request, "System settings saved.")
+        return super().form_valid(form)
+
+
+class LoginBrandingMasterView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Standalone branding settings used exclusively by the login screen."""
+
+    template_name = "accounts/login_branding_master.html"
+    form_class = LoginBrandingForm
+    success_url = reverse_lazy("dashboard")
+
+    def test_func(self):
+        return self.request.user.is_superuser or self.request.user.has_perm("accounts.manage_system_settings")
+
+    def get_object(self, queryset=None):
+        return SystemSetting.current()
+
+    def form_valid(self, form):
+        messages.success(self.request, "Login page branding updated.")
         return super().form_valid(form)
 
 

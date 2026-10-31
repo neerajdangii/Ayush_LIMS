@@ -11,7 +11,8 @@
         <path d="m570 40 65-38 65 38v76l-65 38-65-38z m65-38v76m65-38-65 38-65-38m65 38v76"/>
       </g>
     </svg>
-    <h1>Lab Information Management System</h1>
+    {% if login_branding.login_logo %}<img class="login-brand-logo" src="{{ login_branding.login_logo.url }}" alt="{{ login_branding.login_company_name|default:'Company' }} logo">{% endif %}
+    <h1>{{ login_branding.login_company_name|default:"Lab Information Management System" }}</h1>
     <p class="sub">Secure login for booking and report workflow.</p>
   </aside>
 
@@ -20,7 +21,7 @@
     <p class="sub">Enter username and password</p>
     <form method="post">
       {% csrf_token %}
-  whatap ans to    {{ form.non_field_errors }}
+      {{ form.non_field_errors }}
 
       <label for="id_username">Username</label>
       {{ form.username }}
