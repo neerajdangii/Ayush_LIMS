@@ -189,12 +189,14 @@ class SystemSettingForm(forms.ModelForm):
             "login_enabled",
             "session_timeout_minutes",
             "certificate_numbering_mode",
+            "booking_default_type",
             "report_qr_controls_enabled",
         ]
         widgets = {
             "login_enabled": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "session_timeout_minutes": forms.NumberInput(attrs={"class": "form-control", "min": 0, "max": 10080}),
             "certificate_numbering_mode": forms.Select(attrs={"class": "form-select"}),
+            "booking_default_type": forms.Select(attrs={"class": "form-select"}),
             "report_qr_controls_enabled": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 

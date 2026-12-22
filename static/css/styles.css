@@ -1916,7 +1916,13 @@ input[type="checkbox"]:not(.btn-check):not(.active-toggle input[type="checkbox"]
 }
 .input-group > .btn { border-radius: 8px; }
 
-.table-responsive { border-radius: 10px; }
+.table-responsive { border-radius: 10px; overflow-x: auto; }
+.booking-table-container {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
 .table {
   --bs-table-color: var(--text);
   --bs-table-striped-bg: #f2f8fa;
@@ -1938,6 +1944,18 @@ input[type="checkbox"]:not(.btn-check):not(.active-toggle input[type="checkbox"]
 .table .data-text-cell,
 .table .data-text-cell .text-muted,
 .table .data-text-cell .tracking-chip { color: #111827 !important; }
+.booking-list-table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.78rem;
+}
+.booking-list-table th,
+.booking-list-table td {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.booking-list-table th:last-child { width: auto !important; }
+.booking-list-table td:last-child .btn { margin: 2px 1px; white-space: normal; }
 .table tbody tr:hover > * { background-color: #edf6f8; }
 .booking-list-table tbody tr,
 .report-list-table tbody tr {

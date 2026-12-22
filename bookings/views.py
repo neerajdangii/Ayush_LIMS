@@ -611,15 +611,19 @@ class BookingCreateView(RoleRequiredMixin, PermissionRequiredMixin, CreateView):
 
     def get_initial(self):
         initial = super().get_initial()
-        # Regulatory is the normal workflow for newly created bookings. A
-        # duplicated booking keeps its original type below.
-        initial["booking_type"] = Booking.BookingType.REGULATORY
+        from accounts.models import SystemSetting
+
+        # Use the system-configured default. A duplicated booking keeps its
+        # original type below.
+        initial["booking_type"] = SystemSetting.current().booking_default_type
         duplicate_id = self.request.GET.get("duplicate")
         if duplicate_id:
             source = get_object_or_404(Booking, pk=duplicate_id)
             initial.update(
                 {
-                    "booking_date": source.booking_date,
+                    # A duplicated sample starts with the current booking
+                    # date/time; the remaining sample details are retained.
+                    "booking_date": timezone.now(),
                     "letter_date": source.letter_date,
                     "sampling_upto": source.sampling_upto,
                     "sample_receipt_date": source.sample_receipt_date,

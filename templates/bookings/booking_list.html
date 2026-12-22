@@ -54,7 +54,7 @@
     <form method="post" action="{% url 'bookings:bulk_delete' %}" id="bulkDeleteForm">
       {% csrf_token %}
       {% if perms.bookings.delete_booking %}<div class="d-flex justify-content-end mb-2"><button class="btn btn-danger btn-sm delete-action-button" id="bulkDeleteButton" disabled>Delete Selected</button></div>{% endif %}
-    <div class="table-responsive">
+    <div class="booking-table-container">
       <table class="table table-bordered table-striped align-middle booking-list-table">
         <thead class="table-light">
           <tr>

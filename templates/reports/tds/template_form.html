@@ -49,6 +49,12 @@
         {{ form.test.errors }}
         <div class="text-muted small mt-1">For ADS, leave Test blank only when this template is common for ADS.</div>
       </div>
+      <div class="col-md-4" id="tds-customer-field">
+        <label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
+        {{ form.customer }}
+        {{ form.customer.errors }}
+        <div class="text-muted small mt-1">Leave blank to use this ADS master for every party.</div>
+      </div>
       <div class="col-12">
         <label for="{{ form.description.id_for_label }}">Description</label>
         {{ form.description }}
@@ -110,6 +116,12 @@
 {% block extra_js %}
 <script>
   (function () {
+    const typeField = document.getElementById('id_document_type');
+    const customerField = document.getElementById('tds-customer-field');
+    function toggleCustomer() {
+      if (customerField && typeField) customerField.style.display = typeField.value === 'ads' ? '' : 'none';
+    }
+    if (typeField) { typeField.addEventListener('change', toggleCustomer); toggleCustomer(); }
     let tries = 0;
     const originalEditorValues = new Map();
     const changedEditorIds = new Set();

@@ -133,6 +133,10 @@ class SystemSetting(models.Model):
         CONTINUOUS = "continuous", "Continuous serial (0001... )"
         DAILY = "daily", "Daily serial by receipt date (001... )"
 
+    class BookingDefaultType(models.TextChoices):
+        REGULATORY = "regulatory", "Regulatory"
+        GENERAL = "general", "General"
+
     login_enabled = models.BooleanField(default=True)
     session_timeout_minutes = models.PositiveIntegerField(default=0, help_text="Use 0 to disable automatic logout.")
     certificate_numbering_mode = models.CharField(
@@ -140,6 +144,13 @@ class SystemSetting(models.Model):
         choices=CertificateNumberingMode.choices,
         default=CertificateNumberingMode.DAILY,
         help_text="Select how booking certificate numbers are generated for reports.",
+    )
+    booking_default_type = models.CharField(
+        "Default Booking Type",
+        max_length=20,
+        choices=BookingDefaultType.choices,
+        default=BookingDefaultType.REGULATORY,
+        help_text="The selected type is preselected on new bookings. Both options remain available.",
     )
     report_qr_controls_enabled = models.BooleanField(
         "Show Report QR On/Off controls",

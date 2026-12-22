@@ -41,6 +41,10 @@ class ManufacturerMaster(ActiveMasterModel):
 
 
 class SampleNameMaster(ActiveMasterModel):
+    # Different sample records may intentionally share the same display name
+    # while carrying different specifications or test metadata.
+    name = models.CharField(max_length=255)
+
     class Discipline(models.TextChoices):
         NABL = "NABL", "NABL"
         PHARMA = "Pharma", "Pharma"

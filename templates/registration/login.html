@@ -44,13 +44,28 @@
   const loginPassword = document.getElementById('id_password');
   const toggleLoginPassword = document.getElementById('toggleLoginPassword');
   if (loginPassword && toggleLoginPassword) {
-    toggleLoginPassword.addEventListener('click', () => {
-      const showPassword = loginPassword.type === 'password';
-      loginPassword.type = showPassword ? 'text' : 'password';
-      toggleLoginPassword.classList.toggle('is-visible', showPassword);
-      toggleLoginPassword.setAttribute('aria-label', `${showPassword ? 'Hide' : 'Show'} password`);
-      toggleLoginPassword.setAttribute('aria-pressed', String(showPassword));
-    });
+    const revealPassword = (event) => {
+      if (event && event.button !== 2) return;
+      if (event) event.preventDefault();
+      loginPassword.type = 'text';
+      toggleLoginPassword.classList.add('is-visible');
+      toggleLoginPassword.setAttribute('aria-label', 'Release right click to hide password');
+      toggleLoginPassword.setAttribute('aria-pressed', 'true');
+    };
+
+    const hidePassword = () => {
+      loginPassword.type = 'password';
+      toggleLoginPassword.classList.remove('is-visible');
+      toggleLoginPassword.setAttribute('aria-label', 'Hold right click to show password');
+      toggleLoginPassword.setAttribute('aria-pressed', 'false');
+    };
+
+    toggleLoginPassword.addEventListener('mousedown', revealPassword);
+    toggleLoginPassword.addEventListener('mouseup', hidePassword);
+    toggleLoginPassword.addEventListener('mouseleave', hidePassword);
+    toggleLoginPassword.addEventListener('contextmenu', (event) => event.preventDefault());
+    window.addEventListener('mouseup', hidePassword);
+    hidePassword();
   }
 </script>
 {% endblock %}

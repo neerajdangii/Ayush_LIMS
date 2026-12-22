@@ -1900,7 +1900,7 @@ class TDSDocumentTemplateListView(PermissionRequiredMixin, RoleRequiredMixin, Li
     context_object_name = "templates"
 
     def get_queryset(self):
-        qs = TDSDocumentTemplate.objects.select_related("test").order_by("document_type", "test__name", "name")
+        qs = TDSDocumentTemplate.objects.select_related("test", "customer").order_by("document_type", "test__name", "name")
         document_type = self.request.GET.get("type", "").strip()
         if document_type:
             qs = qs.filter(document_type=document_type)
@@ -2046,6 +2046,7 @@ class BookingTDSDocumentView(PermissionRequiredMixin, RoleRequiredMixin, Templat
                     document_type=document_type,
                     is_active=True,
                     test__isnull=True,
+                    customer__isnull=True,
                 ).order_by("name")
             )
             for template in common_ads_templates:
@@ -2060,7 +2061,13 @@ class BookingTDSDocumentView(PermissionRequiredMixin, RoleRequiredMixin, Templat
                 document_type=document_type,
                 is_active=True,
                 test__in=selected_tests,
-            ).select_related("test").order_by("test__name", "name")
+            ).filter(
+                Q(customer__isnull=True) | Q(customer_id=booking.customer_id)
+            ).select_related("test", "customer").order_by("test__name", "name")
+            # A party-specific master replaces the global master for that test.
+            party_test_ids = set(template_qs.filter(customer_id=booking.customer_id).values_list("test_id", flat=True)) if booking.customer_id else set()
+            if party_test_ids:
+                template_qs = template_qs.exclude(test_id__in=party_test_ids, customer__isnull=True)
         else:
             template_qs = TDSDocumentTemplate.objects.filter(
                 document_type=document_type,

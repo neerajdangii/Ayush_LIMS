@@ -39,6 +39,7 @@
             <th>Document</th>
             <th>Name</th>
             <th>Test</th>
+            <th>Party</th>
             <th>Display</th>
             <th>Source File</th>
             <th>Status</th>
@@ -56,6 +57,7 @@
               {% endif %}
             </td>
             <td>{{ template.test.name|default:"-" }}</td>
+            <td>{% if template.customer %}{{ template.customer.name }}{% else %}All parties{% endif %}</td>
             <td>{{ template.get_display_mode_display }}</td>
             <td>
               {% if template.source_file %}
@@ -85,7 +87,7 @@
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="7" class="text-center text-muted">No TDS templates added yet.</td></tr>
+          <tr><td colspan="8" class="text-center text-muted">No TDS templates added yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

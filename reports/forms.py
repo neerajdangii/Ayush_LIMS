@@ -586,6 +586,7 @@ class TDSDocumentTemplateForm(forms.ModelForm):
             "document_type",
             "name",
             "test",
+            "customer",
             "description",
             "display_mode",
             "header_content",
@@ -598,6 +599,7 @@ class TDSDocumentTemplateForm(forms.ModelForm):
             "document_type": forms.Select(attrs={"class": "form-select"}),
             "name": forms.TextInput(attrs={"class": "form-control"}),
             "test": forms.Select(attrs={"class": "form-select"}),
+            "customer": forms.Select(attrs={"class": "form-select"}),
             "description": forms.TextInput(attrs={"class": "form-control"}),
             "display_mode": forms.Select(attrs={"class": "form-select"}),
             "content": forms.Textarea(
@@ -628,6 +630,7 @@ class TDSDocumentTemplateForm(forms.ModelForm):
         }
         labels = {
             "test": "Test link for ADS",
+            "customer": "Party for ADS (optional)",
             "display_mode": "Display Option",
             "content": "Printable Content",
             "header_content": "Page Header (optional)",
@@ -637,6 +640,8 @@ class TDSDocumentTemplateForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        if cleaned_data.get("document_type") != TDSDocumentTemplate.DocumentType.ADS:
+            cleaned_data["customer"] = None
         display_mode = cleaned_data.get("display_mode") or TDSDocumentTemplate.DisplayMode.EDITABLE
         content = (cleaned_data.get("content") or "").strip()
         source_file = cleaned_data.get("source_file") or getattr(self.instance, "source_file", None)
