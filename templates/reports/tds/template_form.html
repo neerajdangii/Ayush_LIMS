@@ -55,6 +55,12 @@
         {{ form.customer.errors }}
         <div class="text-muted small mt-1">Leave blank to use this ADS master for every party.</div>
       </div>
+      <div class="col-md-4" id="tds-product-field">
+        <label for="{{ form.sample_name.id_for_label }}">{{ form.sample_name.label }}</label>
+        {{ form.sample_name }}
+        {{ form.sample_name.errors }}
+        <div class="text-muted small mt-1">Leave blank to use this ADS master for every product.</div>
+      </div>
       <div class="col-12">
         <label for="{{ form.description.id_for_label }}">Description</label>
         {{ form.description }}
@@ -118,10 +124,12 @@
   (function () {
     const typeField = document.getElementById('id_document_type');
     const customerField = document.getElementById('tds-customer-field');
-    function toggleCustomer() {
+    const productField = document.getElementById('tds-product-field');
+    function toggleAdsFilters() {
       if (customerField && typeField) customerField.style.display = typeField.value === 'ads' ? '' : 'none';
+      if (productField && typeField) productField.style.display = typeField.value === 'ads' ? '' : 'none';
     }
-    if (typeField) { typeField.addEventListener('change', toggleCustomer); toggleCustomer(); }
+    if (typeField) { typeField.addEventListener('change', toggleAdsFilters); toggleAdsFilters(); }
     let tries = 0;
     const originalEditorValues = new Map();
     const changedEditorIds = new Set();

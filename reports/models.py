@@ -245,6 +245,14 @@ class TDSDocumentTemplate(models.Model):
         blank=True,
         help_text="For ADS only. Leave blank to make this master available to all parties.",
     )
+    sample_name = models.ForeignKey(
+        SampleNameMaster,
+        on_delete=models.SET_NULL,
+        related_name="tds_document_templates",
+        null=True,
+        blank=True,
+        help_text="For ADS only. Leave blank to make this master available for all products.",
+    )
     description = models.CharField(max_length=255, blank=True)
     display_mode = models.CharField(max_length=20, choices=DisplayMode.choices, default=DisplayMode.EDITABLE)
     header_content = models.TextField(blank=True)
@@ -258,7 +266,7 @@ class TDSDocumentTemplate(models.Model):
 
     class Meta:
         ordering = ["document_type", "test__name", "name"]
-        unique_together = ("document_type", "name", "test", "customer")
+        unique_together = ("document_type", "name", "test", "customer", "sample_name")
 
     def __str__(self) -> str:
         test_name = f" - {self.test.name}" if self.test_id else ""

@@ -1900,7 +1900,7 @@ class TDSDocumentTemplateListView(PermissionRequiredMixin, RoleRequiredMixin, Li
     context_object_name = "templates"
 
     def get_queryset(self):
-        qs = TDSDocumentTemplate.objects.select_related("test", "customer").order_by("document_type", "test__name", "name")
+        qs = TDSDocumentTemplate.objects.select_related("test", "customer", "sample_name").order_by("document_type", "test__name", "name")
         document_type = self.request.GET.get("type", "").strip()
         if document_type:
             qs = qs.filter(document_type=document_type)
@@ -2047,7 +2047,8 @@ class BookingTDSDocumentView(PermissionRequiredMixin, RoleRequiredMixin, Templat
                     is_active=True,
                     test__isnull=True,
                     customer__isnull=True,
-                ).order_by("name")
+                    sample_name__in=[booking.sample_name_id, None] if booking.sample_name_id else [None],
+                ).order_by("sample_name", "name")
             )
             for template in common_ads_templates:
                 if not common_ads_header and template.header_content:
@@ -2057,17 +2058,29 @@ class BookingTDSDocumentView(PermissionRequiredMixin, RoleRequiredMixin, Templat
                 if common_ads_header and common_ads_footer:
                     break
 
-            template_qs = TDSDocumentTemplate.objects.filter(
+            candidates = TDSDocumentTemplate.objects.filter(
                 document_type=document_type,
                 is_active=True,
                 test__in=selected_tests,
             ).filter(
                 Q(customer__isnull=True) | Q(customer_id=booking.customer_id)
-            ).select_related("test", "customer").order_by("test__name", "name")
-            # A party-specific master replaces the global master for that test.
-            party_test_ids = set(template_qs.filter(customer_id=booking.customer_id).values_list("test_id", flat=True)) if booking.customer_id else set()
-            if party_test_ids:
-                template_qs = template_qs.exclude(test_id__in=party_test_ids, customer__isnull=True)
+            ).filter(
+                Q(sample_name__isnull=True) | Q(sample_name_id=booking.sample_name_id)
+            ).select_related("test", "customer", "sample_name").order_by("test__name", "name")
+            # Pick the most specific master per test: party + product, then
+            # party, then product, then the common master.
+            chosen = []
+            for test in selected_tests:
+                matches = [item for item in candidates if item.test_id == test.pk]
+                if not matches:
+                    continue
+                matches.sort(key=lambda item: (
+                    bool(booking.customer_id and item.customer_id == booking.customer_id),
+                    bool(booking.sample_name_id and item.sample_name_id == booking.sample_name_id),
+                    item.name,
+                ), reverse=True)
+                chosen.append(matches[0])
+            template_qs = chosen
         else:
             template_qs = TDSDocumentTemplate.objects.filter(
                 document_type=document_type,
