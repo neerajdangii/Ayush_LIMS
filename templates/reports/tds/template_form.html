@@ -45,19 +45,19 @@
       </div>
       <div class="col-md-4">
         <label for="{{ form.test.id_for_label }}">Test link for ADS</label>
-        {{ form.test }}
+        <div class="tds-search-select">{{ form.test }}<input type="text" class="form-control tds-search-input" data-select-id="{{ form.test.id_for_label }}" placeholder="Search test..." autocomplete="off"></div>
         {{ form.test.errors }}
         <div class="text-muted small mt-1">For ADS, leave Test blank only when this template is common for ADS.</div>
       </div>
       <div class="col-md-4" id="tds-customer-field">
         <label for="{{ form.customer.id_for_label }}">{{ form.customer.label }}</label>
-        {{ form.customer }}
+        <div class="tds-search-select">{{ form.customer }}<input type="text" class="form-control tds-search-input" data-select-id="{{ form.customer.id_for_label }}" placeholder="Search party..." autocomplete="off"></div>
         {{ form.customer.errors }}
         <div class="text-muted small mt-1">Leave blank to use this ADS master for every party.</div>
       </div>
       <div class="col-md-4" id="tds-product-field">
         <label for="{{ form.sample_name.id_for_label }}">{{ form.sample_name.label }}</label>
-        {{ form.sample_name }}
+        <div class="tds-search-select">{{ form.sample_name }}<input type="text" class="form-control tds-search-input" data-select-id="{{ form.sample_name.id_for_label }}" placeholder="Search product..." autocomplete="off"></div>
         {{ form.sample_name.errors }}
         <div class="text-muted small mt-1">Leave blank to use this ADS master for every product.</div>
       </div>
@@ -122,6 +122,34 @@
 {% block extra_js %}
 <script>
   (function () {
+    document.querySelectorAll('.tds-search-input').forEach(function (input) {
+      const select = document.getElementById(input.dataset.selectId);
+      if (!select) return;
+      select.classList.add('d-none');
+      const selected = select.options[select.selectedIndex];
+      input.value = selected && selected.value ? selected.text : '';
+      const datalist = document.createElement('datalist');
+      datalist.id = input.dataset.selectId + '-options';
+      Array.from(select.options).forEach(option => {
+        if (option.value) {
+          const item = document.createElement('option');
+          item.value = option.text;
+          item.dataset.key = option.value;
+          datalist.appendChild(item);
+        }
+      });
+      input.setAttribute('list', datalist.id);
+      input.parentElement.appendChild(datalist);
+      input.addEventListener('input', function () {
+        const match = Array.from(select.options).find(option => option.text.toLowerCase() === input.value.trim().toLowerCase());
+        select.value = match ? match.value : '';
+      });
+      input.addEventListener('blur', function () {
+        const match = Array.from(select.options).find(option => option.text.toLowerCase() === input.value.trim().toLowerCase());
+        if (match) { select.value = match.value; input.value = match.text; }
+        else if (!input.value.trim()) { select.value = ''; }
+      });
+    });
     const typeField = document.getElementById('id_document_type');
     const customerField = document.getElementById('tds-customer-field');
     const productField = document.getElementById('tds-product-field');
