@@ -1900,16 +1900,20 @@ class TDSDocumentTemplateListView(PermissionRequiredMixin, RoleRequiredMixin, Li
     context_object_name = "templates"
 
     def get_queryset(self):
-        qs = TDSDocumentTemplate.objects.select_related("test", "customer", "sample_name").order_by("document_type", "test__name", "name")
+        qs = TDSDocumentTemplate.objects.select_related("test", "customer", "sample_name").order_by("serial_no")
         document_type = self.request.GET.get("type", "").strip()
         if document_type:
             qs = qs.filter(document_type=document_type)
+        search = self.request.GET.get("q", "").strip()
+        if search:
+            qs = qs.filter(Q(serial_no__icontains=search) | Q(name__icontains=search) | Q(test__name__icontains=search) | Q(customer__name__icontains=search) | Q(sample_name__name__icontains=search))
         return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["document_types"] = TDSDocumentTemplate.DocumentType.choices
         context["selected_type"] = self.request.GET.get("type", "").strip()
+        context["search_query"] = self.request.GET.get("q", "").strip()
         return context
 
 

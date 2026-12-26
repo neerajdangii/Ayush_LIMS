@@ -17,6 +17,7 @@ from .dependencies import DependencyUnavailable, run_document_conversion
 
 
 class ReportRemark(models.Model):
+    serial_no = models.CharField(max_length=4, unique=True, null=True, blank=True, editable=False)
     title = models.CharField(max_length=255)
     content = models.TextField()
     sort_order = models.PositiveIntegerField(default=0)
@@ -28,8 +29,15 @@ class ReportRemark(models.Model):
     def __str__(self) -> str:
         return self.title
 
+    def save(self, *args, **kwargs):
+        if not self.serial_no:
+            last = type(self).objects.exclude(serial_no__isnull=True).order_by("-serial_no").first()
+            self.serial_no = f"{(int(last.serial_no) if last else 0) + 1:04d}"
+        super().save(*args, **kwargs)
+
 
 class ReportTemplate(models.Model):
+    serial_no = models.CharField(max_length=4, unique=True, null=True, blank=True, editable=False)
     name = models.CharField(max_length=255, unique=True)
     sample_name = models.ForeignKey(
         SampleNameMaster,
@@ -58,6 +66,9 @@ class ReportTemplate(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
+        if not self.serial_no:
+            last = type(self).objects.exclude(serial_no__isnull=True).order_by("-serial_no").first()
+            self.serial_no = f"{(int(last.serial_no) if last else 0) + 1:04d}"
         super().save(*args, **kwargs)
         if self.is_default:
             self.__class__.objects.exclude(pk=self.pk).filter(is_default=True).update(is_default=False)
@@ -215,6 +226,7 @@ class ReportVerificationPortal(models.Model):
 
 
 class TDSDocumentTemplate(models.Model):
+    serial_no = models.CharField(max_length=4, unique=True, null=True, blank=True, editable=False)
     class DocumentType(models.TextChoices):
         CS = "cs", "CS"
         ADS = "ads", "ADS"
@@ -271,6 +283,12 @@ class TDSDocumentTemplate(models.Model):
     def __str__(self) -> str:
         test_name = f" - {self.test.name}" if self.test_id else ""
         return f"{self.get_document_type_display()}{test_name}: {self.name}"
+
+    def save(self, *args, **kwargs):
+        if not self.serial_no:
+            last = type(self).objects.exclude(serial_no__isnull=True).order_by("-serial_no").first()
+            self.serial_no = f"{(int(last.serial_no) if last else 0) + 1:04d}"
+        super().save(*args, **kwargs)
 
     def generate_source_preview(self):
         if not self.source_file:

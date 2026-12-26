@@ -11,11 +11,18 @@ from django.utils import timezone
 
 class ActiveMasterModel(models.Model):
     name = models.CharField(max_length=255, unique=True)
+    serial_no = models.CharField(max_length=4, unique=True, null=True, blank=True, editable=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         abstract = True
+
+    def save(self, *args, **kwargs):
+        if not self.serial_no:
+            last = type(self).objects.exclude(serial_no__isnull=True).order_by("-serial_no").first()
+            self.serial_no = f"{(int(last.serial_no) if last else 0) + 1:04d}"
+        super().save(*args, **kwargs)
         ordering = ["name"]
 
     def __str__(self) -> str:

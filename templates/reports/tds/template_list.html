@@ -16,6 +16,7 @@
   </div>
   <div class="card-body">
     <form method="get" class="row g-2 mb-3">
+      <div class="col-md-4"><input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search Sr. No., template, test, party, product..."></div>
       <div class="col-md-4">
         <select name="type" class="form-select">
           <option value="">All document types</option>
@@ -36,7 +37,7 @@
       <table class="table table-bordered align-middle">
         <thead class="table-light">
           <tr>
-            <th>Document</th>
+            <th>Sr. No.</th><th>Document</th>
             <th>Name</th>
             <th>Test</th>
             <th>Party</th>
@@ -50,7 +51,7 @@
         <tbody>
           {% for template in templates %}
           <tr>
-            <td>{{ template.get_document_type_display }}</td>
+            <td>{{ template.serial_no }}</td><td>{{ template.get_document_type_display }}</td>
             <td>
               <div class="fw-semibold">{{ template.name }}</div>
               {% if template.description %}
@@ -89,7 +90,7 @@
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="9" class="text-center text-muted">No TDS templates added yet.</td></tr>
+          <tr><td colspan="10" class="text-center text-muted">No TDS templates added yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>

@@ -39,6 +39,7 @@
 
         <thead class="table-light">
           <tr>
+            <th>Sr. No.</th>
             <th>Name</th>
             <th>Status</th>
             <th>Created</th>
@@ -48,6 +49,7 @@
         <tbody>
           {% for row in rows %}
           <tr>
+            <td>{{ row.serial_no }}</td>
             <td>
               <div class="fw-semibold">{{ row.primary }}</div>
               {% if row.detail %}
@@ -68,7 +70,7 @@
             </td>
           </tr>
           {% empty %}
-          <tr><td colspan="4" class="text-center">No records found.</td></tr>
+          <tr><td colspan="5" class="text-center">No records found.</td></tr>
           {% endfor %}
         </tbody>
       </table>

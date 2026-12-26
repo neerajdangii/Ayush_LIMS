@@ -57,19 +57,19 @@ MASTER_CONFIG = {
         "form": CustomerMasterForm,
         "title": "Customer Master",
         "detail_attr": "address",
-        "search_fields": ("name", "address", "contact_person", "telephone", "email"),
+        "search_fields": ("serial_no", "name", "address", "contact_person", "telephone", "email"),
     },
     "submitter": {
         "model": SubmitterMaster,
         "form": SubmitterMasterForm,
         "title": "Submitter Master",
-        "search_fields": ("name",),
+        "search_fields": ("serial_no", "name"),
     },
     "manufacturer": {
         "model": ManufacturerMaster,
         "form": ManufacturerMasterForm,
         "title": "Manufacturer Master",
-        "search_fields": ("name",),
+        "search_fields": ("serial_no", "name"),
     },
     "sample-name": {
         "model": SampleNameMaster,
@@ -77,7 +77,7 @@ MASTER_CONFIG = {
         "title": "Sample Name Master",
         "detail_attr": "generic_name",
         "search_fields": (
-            "name",
+            "serial_no", "name",
             "generic_name",
             "sample_type",
             "discipline",
@@ -93,19 +93,19 @@ MASTER_CONFIG = {
         "form": TestMasterForm,
         "title": "Test Master",
         "detail_attr": "report_template",
-        "search_fields": ("name", "report_template__name"),
+        "search_fields": ("serial_no", "name", "report_template__name"),
     },
     "protocol": {
         "model": ProtocolMaster,
         "form": ProtocolMasterForm,
         "title": "Protocol Master",
-        "search_fields": ("name",),
+        "search_fields": ("serial_no", "name"),
     },
     "uom": {
         "model": UOMMaster,
         "form": UOMMasterForm,
         "title": "UOM Master",
-        "search_fields": ("name",),
+        "search_fields": ("serial_no", "name"),
     },
     "remark": {
         "model": ReportRemark,
@@ -114,7 +114,7 @@ MASTER_CONFIG = {
         "order_by": ("sort_order", "title"),
         "primary_attr": "title",
         "detail_attr": "content",
-        "search_fields": ("title", "content"),
+        "search_fields": ("serial_no", "title", "content"),
     },
 }
 INLINE_ALLOWED_MASTERS = {"customer", "submitter", "manufacturer", "sample-name", "test", "uom", "protocol"}
@@ -912,6 +912,7 @@ class MasterListView(LoginRequiredMixin, TemplateView):
                 {
                     "object": obj,
                     "primary": getattr(obj, "display_name", getattr(obj, primary_attr, "")),
+                    "serial_no": obj.serial_no,
                     "detail": getattr(obj, detail_attr, "") if detail_attr else "",
                     "created_at": getattr(obj, "created_at", None),
                 }

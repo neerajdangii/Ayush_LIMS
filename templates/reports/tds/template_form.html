@@ -2,6 +2,12 @@
 {% load static %}
 {% block title %}{{ page_title }} | LIMS{% endblock %}
 {% block extra_head %}
+<style>
+  .tds-search-select { position: relative; }
+  .tds-search-menu { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-height: 240px; overflow-y: auto; background: #fff; border: 1px solid #86b7fe; border-radius: 0 0 .35rem .35rem; box-shadow: 0 .25rem .5rem rgba(0,0,0,.15); }
+  .tds-search-option { display: block; width: 100%; padding: .45rem .65rem; border: 0; background: #fff; text-align: left; cursor: pointer; }
+  .tds-search-option:hover { background: #e9f2ff; }
+</style>
 <script>
   const arlStaticPrefix = "/static/";
   window.tinyMCEPreInit = {
@@ -128,27 +134,24 @@
       select.classList.add('d-none');
       const selected = select.options[select.selectedIndex];
       input.value = selected && selected.value ? selected.text : '';
-      const datalist = document.createElement('datalist');
-      datalist.id = input.dataset.selectId + '-options';
-      Array.from(select.options).forEach(option => {
-        if (option.value) {
-          const item = document.createElement('option');
-          item.value = option.text;
-          item.dataset.key = option.value;
-          datalist.appendChild(item);
-        }
-      });
-      input.setAttribute('list', datalist.id);
-      input.parentElement.appendChild(datalist);
-      input.addEventListener('input', function () {
-        const match = Array.from(select.options).find(option => option.text.toLowerCase() === input.value.trim().toLowerCase());
-        select.value = match ? match.value : '';
-      });
-      input.addEventListener('blur', function () {
-        const match = Array.from(select.options).find(option => option.text.toLowerCase() === input.value.trim().toLowerCase());
-        if (match) { select.value = match.value; input.value = match.text; }
-        else if (!input.value.trim()) { select.value = ''; }
-      });
+      const menu = document.createElement('div');
+      menu.className = 'tds-search-menu d-none';
+      input.parentElement.appendChild(menu);
+      function showMatches() {
+        const term = input.value.trim().toLowerCase();
+        menu.innerHTML = '';
+        Array.from(select.options).filter(option => option.value && (!term || option.text.toLowerCase().includes(term))).slice(0, 100).forEach(option => {
+          const item = document.createElement('button');
+          item.type = 'button'; item.className = 'tds-search-option'; item.textContent = option.text;
+          item.addEventListener('mousedown', event => event.preventDefault());
+          item.addEventListener('click', () => { select.value = option.value; input.value = option.text; menu.classList.add('d-none'); });
+          menu.appendChild(item);
+        });
+        menu.classList.toggle('d-none', !menu.children.length);
+      }
+      input.addEventListener('focus', showMatches);
+      input.addEventListener('input', () => { select.value = ''; showMatches(); });
+      input.addEventListener('blur', () => window.setTimeout(() => menu.classList.add('d-none'), 150));
     });
     const typeField = document.getElementById('id_document_type');
     const customerField = document.getElementById('tds-customer-field');
