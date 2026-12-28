@@ -1926,8 +1926,18 @@ class TDSDocumentTemplateCreateView(PermissionRequiredMixin, RoleRequiredMixin, 
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["page_title"] = "Add TDS Template"
+        context["page_title"] = "Duplicate TDS Template" if self.request.GET.get("duplicate") else "Add TDS Template"
         return context
+
+    def get_initial(self):
+        initial = super().get_initial()
+        duplicate_id = self.request.GET.get("duplicate")
+        if duplicate_id:
+            source = get_object_or_404(TDSDocumentTemplate, pk=duplicate_id)
+            for field in ("document_type", "test", "customer", "sample_name", "description", "display_mode", "header_content", "content", "footer_content", "is_active"):
+                initial[field] = getattr(source, f"{field}_id", None) if field in {"test", "customer", "sample_name"} else getattr(source, field)
+            initial["name"] = f"{source.name} Copy"
+        return initial
 
     def get_success_url(self):
         messages.success(self.request, "TDS template added.")

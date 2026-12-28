@@ -81,6 +81,9 @@
               {% endif %}
             </td>
             <td>
+              {% if perms.reports.add_tdsdocumenttemplate %}
+              <a class="btn btn-sm btn-outline-success" href="{% url 'reports:tds_template_add' %}?duplicate={{ template.pk }}">Duplicate</a>
+              {% endif %}
               {% if perms.reports.change_tdsdocumenttemplate %}
               <a class="btn btn-sm btn-outline-primary" href="{% url 'reports:tds_template_edit' template.pk %}">Edit</a>
               {% endif %}
